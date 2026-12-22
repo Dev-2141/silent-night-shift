@@ -1,0 +1,65 @@
+<body>
+<div id="app">
+  <div id="hud" class="hide">
+    <div class="hl"><b id="hName">Level</b><span id="hGoal">Goal</span></div>
+    <div class="sp"></div>
+    <div class="chip" id="hPhase" title="Security status">Calm</div>
+    <div class="chip" id="hObj" title="Objective">0/0</div>
+    <div class="chip hide-s coins" id="hCoins">0</div>
+    <div class="chip" id="hTime">0:00</div>
+    <button class="ib" id="bRoutes" title="Show patrol routes (Tab)" aria-label="Show patrol routes">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><path d="M4 18 C8 6, 16 18, 20 6"/></svg></button>
+    <button class="ib" id="bPause" title="Pause (Esc)" aria-label="Pause">II</button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="joyL" class="joy hide"><div class="knob"></div><span>MOVE · push far to run</span></div>
+    <div id="joyR" class="joy hide"><div class="knob"></div><span>AIM · let go to throw gift</span></div>
+    <div id="ctrls" class="hide">
+      <button class="big" id="bRun" aria-label="Run (Shift)"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="20" cy="6" r="3" fill="#fff" stroke="none"/><path d="M18 11 L13 18 L19 21 L17 28 M13 18 L8 17 M18 11 L24 15 L27 13 M15 23 L10 27"/></svg>RUN</button>
+      <button class="big" id="bGadget" aria-label="Use gadget (Space)"><span class="n" id="gN">2</span><span id="gIcon"></span><span id="gName">DECOY</span></button>
+    </div>
+    <div id="home" class="hide">
+      <canvas id="hmBg"></canvas>
+      <div class="htop">
+        <div class="pill glass coins" id="hmCoins" title="Candy coins">🍬 0</div>
+        <div class="pill glass" id="hmStars" title="Stars">★ 0/90</div>
+        <div class="sp"></div>
+        <button class="gib glass" id="hmSnd" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <button class="gib glass" id="hmSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
+      </div>
+      <div class="htitle"><h1>Silent <em>Night</em> Shift</h1><span>a Christmas stealth caper</span></div>
+      <div class="hmid">
+        <div class="hside l">
+          <button class="sbtn glass" id="hmShop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>Shop</button>
+          <button class="sbtn glass" id="hmLv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Levels</button>
+        </div>
+        <div class="hstage">
+          <div class="hcvw" id="hmSpot"></div>
+          <div class="hlock glass hide" id="hmLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
+          <div class="plate">
+            <button class="arr glass" id="hmPrev" aria-label="Previous Santa">‹</button>
+            <div class="pname glass"><i class="snowcap"></i><b id="hmName">Santa</b><span id="hmDesc">Steady all-rounder.</span><i class="dots" id="hmDots"></i></div>
+            <button class="arr glass" id="hmNext" aria-label="Next Santa">›</button>
+          </div>
+          <div class="pact" id="hmAct"></div>
+        </div>
+        <div class="hside r">
+          <button class="sbtn glass" id="hmHow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.7"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></span>How to play</button>
+          <button class="sbtn glass" id="hmGad"><canvas id="hmGCv" width="96" height="96"></canvas><span id="hmGName">Decoy</span></button>
+        </div>
+      </div>
+      <div class="hbot">
+        <div class="tabs glass" role="tablist"><i class="snowcap"></i><i class="tabhl" id="tabHl"></i>
+          <button class="tab on" data-mode="story" role="tab">Story<small id="tbStory">★ 0/90</small></button>
+          <button class="tab" data-mode="rush" role="tab">Time Rush<small id="tbRush">Beat the clock</small></button>
+          <button class="tab" data-mode="endless" role="tab">Night Shift<small id="tbEnd">Best 0</small></button>
+        </div>
+        <div class="playwrap"><button class="play glass" id="hmPlay"><i class="snowcap"></i><span>PLAY</span></button><div class="next" id="hmNextLv">Next: Snowy Garden · 1</div><a class="credit" id="hmCredit" href="https://www.youtube.com/watch?v=z_3KXwRRrZI" target="_blank" rel="noopener">♪ Music: Mission Impossible Theme, marimba cover by Yuni Marimba</a></div>
+      </div>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+    <div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+  </div>
+</div>
