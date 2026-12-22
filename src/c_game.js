@@ -44,11 +44,21 @@ function mkActor(a, sm) {
 const tileOf = (L, x, y) => { const tx = Math.floor(x), ty = Math.floor(y); return (tx < 0 || ty < 0 || tx >= L.w || ty >= L.h) ? WALL : L.t[ty * L.w + tx]; };
 
 function moveCircle(L, e, dx, dy, r = 0.3) {
+  /* circle against tile boxes: pushes out along the nearest edge or corner, so walking into a corner slides round it instead of sticking */
   const solidAt = (tx, ty) => tx < 0 || ty < 0 || tx >= L.w || ty >= L.h || SOLID(L.t[ty * L.w + tx]);
-  e.x += dx;
-  for (let ty = Math.floor(e.y - r); ty <= Math.floor(e.y + r); ty++) for (let tx = Math.floor(e.x - r); tx <= Math.floor(e.x + r); tx++) if (solidAt(tx, ty)) { if (dx > 0) e.x = Math.min(e.x, tx - r - 1e-4); else if (dx < 0) e.x = Math.max(e.x, tx + 1 + r + 1e-4); }
-  e.y += dy;
-  for (let ty = Math.floor(e.y - r); ty <= Math.floor(e.y + r); ty++) for (let tx = Math.floor(e.x - r); tx <= Math.floor(e.x + r); tx++) if (solidAt(tx, ty)) { if (dy > 0) e.y = Math.min(e.y, ty - r - 1e-4); else if (dy < 0) e.y = Math.max(e.y, ty + 1 + r + 1e-4); }
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.18));
+  for (let k = 0; k < n; k++) {
+    e.x += dx / n; e.y += dy / n;
+    for (let it = 0; it < 2; it++) {
+      for (let ty = Math.floor(e.y - r); ty <= Math.floor(e.y + r); ty++) for (let tx = Math.floor(e.x - r); tx <= Math.floor(e.x + r); tx++) {
+        if (!solidAt(tx, ty)) continue;
+        const px = clamp(e.x, tx, tx + 1), py = clamp(e.y, ty, ty + 1), ox = e.x - px, oy = e.y - py, d2 = ox * ox + oy * oy;
+        if (d2 >= r * r) continue;
+        if (d2 > 1e-10) { const d = Math.sqrt(d2), push = r - d + 1e-4; e.x += ox / d * push; e.y += oy / d * push; }
+        else { const l = e.x - tx, rgt = tx + 1 - e.x, u = e.y - ty, dn = ty + 1 - e.y, m = Math.min(l, rgt, u, dn); if (m === l) e.x = tx - r - 1e-4; else if (m === rgt) e.x = tx + 1 + r + 1e-4; else if (m === u) e.y = ty - r - 1e-4; else e.y = ty + 1 + r + 1e-4; }
+      }
+    }
+  }
 }
 function walkLine(L, ax, ay, bx, by, r = 0.31) {
   const d = dist(ax, ay, bx, by), n = Math.ceil(d / 0.15);
@@ -283,6 +293,7 @@ function updateWorld(W, dt, input) {
   W.phase = ph;
 }
 
+function turnTo(s, a, dt) { s.ang += angDiff(s.ang, a) * (1 - Math.exp(-dt * 18)); }
 function updateSanta(W, dt, inp) {
   const s = W.santa, L = W.L;
   if (s.inv > 0) s.inv -= dt;
@@ -295,18 +306,24 @@ function updateSanta(W, dt, inp) {
   const running = inp.run || s.runPath;
   let sp = (running ? 5.6 : 3.4) * S.sp;
   let vx = inp.kx || 0, vy = inp.ky || 0, moved = false;
+  /* stick and keys: Santa eases up to speed and eases to a stop, which reads as weight without feeling slow */
+  if (s.vx == null) { s.vx = 0; s.vy = 0; }
   if (vx || vy) {
     s.path = null; const m = Math.hypot(vx, vy); vx /= m; vy /= m;
     if (inp.km != null) sp *= clamp(inp.km, 0.3, 1);
-    const ox = s.x, oy = s.y; moveCircle(L, s, vx * sp * dt, vy * sp * dt);
-    moved = dist(ox, oy, s.x, s.y) > 0.001; if (moved) s.ang = Math.atan2(vy, vx);
+    const k = 1 - Math.exp(-dt * 16); s.vx += (vx * sp - s.vx) * k; s.vy += (vy * sp - s.vy) * k;
+  } else { const k = 1 - Math.exp(-dt * 22); s.vx -= s.vx * k; s.vy -= s.vy * k; if (Math.hypot(s.vx, s.vy) < 0.08) { s.vx = 0; s.vy = 0; } }
+  if (!(s.path && s.path.length) && (s.vx || s.vy)) {
+    const ox = s.x, oy = s.y; moveCircle(L, s, s.vx * dt, s.vy * dt);
+    const ax = (s.x - ox) / dt, ay = (s.y - oy) / dt; s.vx = ax; s.vy = ay; /* lose speed into walls, keep it along them */
+    moved = dist(ox, oy, s.x, s.y) > 0.001; if (moved) turnTo(s, Math.atan2(vy || ay, vx || ax), dt);
   } else if (s.path && s.path.length) {
     const p = s.path[0], d = dist(s.x, s.y, p.x, p.y);
     if (d < 0.06) { s.path.shift(); if (!s.path.length) s.runPath = false; }
     else {
       const mv = Math.min(d, sp * dt), ang = Math.atan2(p.y - s.y, p.x - s.x), ox = s.x, oy = s.y;
       moveCircle(L, s, Math.cos(ang) * mv, Math.sin(ang) * mv);
-      moved = dist(ox, oy, s.x, s.y) > 0.0005; s.ang = ang;
+      moved = dist(ox, oy, s.x, s.y) > 0.0005; turnTo(s, ang, dt);
       if (!moved) { s.stuck = (s.stuck || 0) + dt; if (s.stuck > 0.3) { s.path = null; s.stuck = 0; } } else s.stuck = 0;
     }
   }

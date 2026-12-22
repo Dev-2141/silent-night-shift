@@ -298,6 +298,39 @@ function tryGen(spec, seed, relaxed) {
   /* every gift must be reachable */
   const fl = flood(L, L.spawn.x, L.spawn.y, santaPass);
   if (L.gifts.some(q => !fl.seen[idx(q.x, q.y)])) return null;
+  /* extra cover: more mid-sized hiding spots and props, placed with their own random stream
+     so the rooms, gifts and patrols stay exactly as before */
+  const RX = RNG((seed ^ 0x51f15e) >>> 0), busy = new Uint8Array(W * GH);
+  const mark = (x, y, rad = 0) => { for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) { const xx = Math.floor(x) + i, yy = Math.floor(y) + j; if (xx >= 0 && yy >= 0 && xx < W && yy < GH) busy[idx(xx, yy)] = 1; } };
+  for (const a of L.actors) { if (a.route) for (const q of a.route) mark(q.x, q.y); else if (a.bed) mark(a.x, a.y, 1); else mark(a.x, a.y, 2); }
+  for (const q of L.gifts) mark(q.x, q.y, 1);
+  for (const q of L.noisers) mark(q.x, q.y, 1);
+  for (const d of L.doors) mark(d.x, d.y, 1);
+  for (const q of L.gaps) mark(q.x, q.y, 1);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < W; x++) if (dist(x, y, L.spawn.x, L.spawn.y) < 2.6 || L.res[idx(x, y)]) busy[idx(x, y)] = 1;
+  const nearSolid = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const t = T(x + dx, y + dy); return t === WALL || t === BLOCK; });
+  const XH = { garden: ['bush'], mansion: ['wardrobe', 'bookcase', 'bigplant'], gallery: ['curtain', 'bigplant', 'lounger'], roof: ['crate'] }[spec.theme] || [th.hide];
+  let xh = 2 + Math.floor(rooms.length / 2), xt = 0;
+  while (xh > 0 && xt++ < 300) {
+    const x = RX.int(1, W - 2), y = RX.int(1, GH - 2), c = idx(x, y);
+    if (L.t[c] !== FLOOR || busy[c] || !nearSolid(x, y)) continue;
+    if (L.hides.some(h => Math.abs(h.x - x) + Math.abs(h.y - y) < 4)) continue;
+    L.t[c] = HIDE; if (!connected()) { L.t[c] = FLOOR; continue; }
+    const wd = [[0, -1], [0, 1], [-1, 0], [1, 0]].find(([dx, dy]) => T(x + dx, y + dy) === WALL) || [[0, -1], [0, 1], [-1, 0], [1, 0]].find(([dx, dy]) => T(x + dx, y + dy) === BLOCK) || [0, -1];
+    L.hides.push({ x, y, kind: RX.pick(XH), wd, extra: true }); mark(x, y, 1); xh--;
+  }
+  /* the first hiding spots get the same variety */
+  for (const h of L.hides) if (!h.extra && XH.length > 1 && RX() < 0.5) h.kind = RX.pick(XH);
+  const XF = { garden: ['snowman', 'lamp', 'giftstack'], mansion: ['flamp', 'chair', 'dresser', 'plant', 'stool'], gallery: ['plant', 'chair', 'flamp', 'statue'], roof: ['vent', 'stack'] }[spec.theme] || [];
+  let xf = Math.min(5, Math.round(rooms.reduce((n, r) => n + r.w * r.h, 0) / 55)), ft = 0;
+  while (xf > 0 && ft++ < 300) {
+    const x = RX.int(1, W - 2), y = RX.int(1, GH - 2), c = idx(x, y);
+    if (L.t[c] !== FLOOR || busy[c]) continue;
+    let bad = false; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const t = T(x + i, y + j); if (t === DOOR || t === HIDE) bad = true; }
+    if (bad) continue;
+    L.t[c] = BLOCK; if (!connected()) { L.t[c] = FLOOR; continue; }
+    L.furn.push({ x, y, w: 1, h: 1, kind: RX.pick(XF), room: (roomOf(x, y) || {}).id, v: RX(), extra: true }); mark(x, y, 1); xf--;
+  }
   return L;
 }
 

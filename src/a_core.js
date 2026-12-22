@@ -112,11 +112,11 @@ const SFX = (() => {
     trackF.frequency.cancelScheduledValues(t); trackF.frequency.setTargetAtTime(f, t, d / 3);
   }
   function syncTrack() {
-    if (!track || useSynth) return; const want = SAVE.music && SAVE.sound && !document.hidden;
+    if (!track || useSynth) return; const want = SAVE.music && SAVE.sound && !(typeof document !== 'undefined' && document.hidden);
     if (want && track.paused) { const p = track.play(); if (p && p.catch) p.catch(() => { }); }
     else if (!want && !track.paused) track.pause();
   }
-  document.addEventListener('visibilitychange', syncTrack);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', syncTrack);
   /* soft heartbeat under the track while the Nightwatch is on alert */
   setInterval(() => { if (ac && ok() && SAVE.music && mode === 'play' && intensity > 0.5) { const t = ac.currentTime; tone(70, t, 0.18, 'sine', 0.35, 45); tone(66, t + 0.22, 0.16, 'sine', 0.25, 42); } }, 900);
   return Object.assign(P, {

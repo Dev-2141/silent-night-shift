@@ -19,8 +19,8 @@ const MAPS = [
     ['Sleepwalker', { so: 1, type: 'deliver', rooms: 3, g: { P: 3, S: 1, B: 1, W: 1, Z: 2, d: 1 }, req: 3, bonus: 2, hides: 2, creak: 4, music: 1, tip: 'Someone is sleepwalking. Family cannot be wrapped, so stay out of their sight.' }],
     ['Kitchen Bulldog', { type: 'deliver', rooms: 4, g: { P: 3, S: 1, B: 1, d: 1, Z: 3, W: 1 }, req: 4, bonus: 1, hides: 3, creak: 4, tip: 'Creaky boards near doors are noisy. Step around them.' }],
     ['Night Shift', { so: 1, type: 'takedown', rooms: 4, g: { P: 3, S: 1, R: 1, B: 1, D: 1, Z: 3, W: 1 }, bonus: 2, hides: 3, creak: 3, tip: 'A wrapped guard left in plain sight makes the others curious.' }],
-    ['Gramophone Trick', { type: 'deliver', rooms: 4, g: { P: 4, S: 1, B: 1, W: 1, Z: 3, d: 1 }, req: 4, bonus: 2, hides: 3, creak: 5, music: 1, tip: 'Start the gramophone to pull guards into one room, then slip past.' }],
-    ['Long Corridors', { so: 2, type: 'takedown', rooms: 5, g: { P: 4, S: 1, R: 1, B: 2, Z: 3, W: 1 }, bonus: 2, hides: 3, creak: 4, tip: 'Seven guards. Use doors to stay out of sight while you wait.' }],
+    ['Gramophone Trick', { so: 1, type: 'deliver', rooms: 4, g: { P: 4, S: 1, B: 1, W: 1, Z: 3, d: 1 }, req: 4, bonus: 2, hides: 3, creak: 5, music: 1, tip: 'Start the gramophone to pull guards into one room, then slip past.' }],
+    ['Long Corridors', { so: 1, type: 'takedown', rooms: 5, g: { P: 4, S: 1, R: 1, B: 2, Z: 3, W: 1 }, bonus: 2, hides: 3, creak: 4, tip: 'Seven guards. Use doors to stay out of sight while you wait.' }],
     ['Whole Family Home', { so: 4, type: 'deliver', rooms: 5, g: { P: 4, S: 2, R: 1, B: 1, D: 1, W: 1, Z: 3 }, req: 5, bonus: 2, hides: 3, creak: 5, music: 1, tip: 'Five stockings, a whole family and a dog. Plan your route first.' }],
     ['Lieutenant Vell', { so: 1, type: 'boss', rooms: 4, g: { P: 3, S: 2, R: 1, B: 1, Z: 3, W: 1, d: 1 }, boss: { name: 'Lieutenant Vell', hp: 2 }, bonus: 2, hides: 3, creak: 3, tip: 'Lieutenant Vell takes two wraps. Each one sends the guards running at you, so hide.' }],
   ] },
@@ -28,7 +28,7 @@ const MAPS = [
     ['East Gallery', { type: 'deliver', rooms: 2, g: { P: 3, S: 1, F: 1, W: 1, Z: 2 }, req: 3, bonus: 1, hides: 2, tip: 'Floodlight drones cannot be wrapped. Stay out of their light or you are caught on camera.' }],
     ['Shield Wall', { type: 'takedown', rooms: 3, g: { P: 3, S: 1, H: 1, F: 1, Z: 1, W: 1, d: 1 }, bonus: 1, hides: 2, creak: 2, tip: 'Shield guards can only be wrapped from straight behind.' }],
     ['Statue Hall', { type: 'deliver', rooms: 3, g: { P: 3, S: 1, H: 1, F: 1, W: 1, Z: 2, d: 1 }, req: 3, bonus: 1, hides: 3, creak: 4, tip: 'Creaky parquet near doorways gives you away.' }],
-    ['Glass Cases', { type: 'takedown', rooms: 4, g: { P: 3, S: 1, B: 1, H: 1, F: 1, Z: 2, W: 1, d: 1 }, bonus: 2, hides: 3, creak: 3, tip: 'The Gift-box disguise in the shop fools guards while you stand still.' }],
+    ['Glass Cases', { so: 1, type: 'takedown', rooms: 4, g: { P: 3, S: 1, B: 1, H: 1, F: 1, Z: 2, W: 1, d: 1 }, bonus: 2, hides: 3, creak: 3, tip: 'The Gift-box disguise in the shop fools guards while you stand still.' }],
     ["Grandpa's Lounge", { so: 1, type: 'deliver', rooms: 4, g: { P: 3, S: 1, R: 1, H: 1, F: 1, d: 1, W: 1, Z: 3 }, req: 4, bonus: 2, hides: 3, creak: 4, music: 1, tip: 'Switch on the radio to draw the Nightwatch away from the stockings.' }],
     ['Vault Patrol', { type: 'takedown', rooms: 4, g: { P: 3, S: 2, R: 1, B: 1, H: 1, F: 1, Z: 2, W: 1 }, bonus: 2, hides: 3, creak: 4, tip: 'Five different guard types in one floor.' }],
     ['Two Drones', { type: 'deliver', rooms: 5, g: { P: 4, S: 1, H: 1, F: 2, Z: 3, W: 1, d: 1 }, req: 4, bonus: 2, hides: 3, creak: 5, tip: 'Watch both drone loops before you move.' }],
@@ -566,6 +566,7 @@ function frame(now) {
   if (G.routesT > 0 && G.screen === 'play') G.routesT -= dt;
   const W = G.screen === 'menu' ? G.demo : G.W;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (W && W.stat && W.stat.pv !== G_PROPV) { W.stat = buildStatic(W.L, W.stat.ts); }
   if (W && W.stat) renderWorld(ctx, W, G.view, W.stat, { routes: G.routesOn || G.routesT > 0 || G.screen === 'intro', aim: G.screen === 'play' ? G.aimView : null });
   if (G.W && G.screen !== 'menu') updHud();
   if (G.screen === 'menu' && !$('home').classList.contains('hide')) drawHome(dt);

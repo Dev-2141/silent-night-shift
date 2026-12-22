@@ -23,6 +23,7 @@ Santa has one night, a sack of presents and zero intention of getting caught.
 > 🎁 One snowball and you're out.
 > 🎀 Sneak up from behind and gift-wrap a guard.
 > 🔥 The chimney is your only way out.
+> 🛋️ Duck into a closet, behind a bookcase or into a big potted plant when the torchlight swings your way.
 
 ---
 
@@ -70,6 +71,7 @@ Santa has one night, a sack of presents and zero intention of getting caught.
 Prefer tapping? Switch to **Tap to move** in Settings.
 
 ### 🤫 Sneaky tips
+- Every house is packed with 3D furniture: closets, bookcases, sofas, armchairs and big plants. Plenty of them are hiding spots.
 - **Yellow** beam means calm, **orange** means curious, **red** means RUN.
 - Stand still in a 🌳 bush, 🚪 wardrobe or 📦 crate to vanish.
 - Closed doors block beams. Creaky boards and crunchy snow do not keep secrets.
@@ -107,6 +109,7 @@ The game source lives in `src/`. Run `./build.sh` to rebuild `index.html` from i
 ## 🎶 Credits
 
 - **Music:** *Mission Impossible Theme*, marimba and vibraphone cover by **Yuni Marimba (유니 마림바)**. [Watch her play it on YouTube](https://www.youtube.com/watch?v=z_3KXwRRrZI) 🎵
+- **3D furniture:** low-poly furniture models from Devan's 3D model pack, rendered into the game's angled view
 - **Fonts:** [Lilita One](https://fonts.google.com/specimen/Lilita+One), [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito) from Google Fonts
 - **Made by** [Devapriyan G S](https://github.com/Dev-2141) for a game-building hackathon
 
